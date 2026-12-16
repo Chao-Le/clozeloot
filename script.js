@@ -11,7 +11,8 @@ let sessionCorrect = 0; // Track correct answers in current session
 // ===== LocalStorage Keys =====
 const STORAGE_KEYS = {
     played: 'cantonese_played',
-    correct: 'cantonese_correct'
+    correct: 'cantonese_correct',
+    phraseStats: 'cantonese_phrase_stats' // New: stores { "1": 0, "2": 5, ... }
 };
 
 // ===== Initialize App =====

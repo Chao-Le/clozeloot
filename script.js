@@ -349,27 +349,15 @@ function giveUp() {
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('wrong');
 
-    // ---> REPLACE the old tile-generation code with this: <---
     answerChars = [];
     showFinalAnswer();
-
-    showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
-    revealJyutping();
-    speakCantonese(currentPhrase.Cantonese); // TTS remains unchanged
-
-    incrementStat(STORAGE_KEYS.played);
-    incrementPhraseStat(currentPhrase.id); // Your previous addition
-
-    document.getElementById('giveup-btn').classList.add('hidden');
-    document.getElementById('next-btn').classList.remove('hidden');
-});
 
     showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
     revealJyutping();
     speakCantonese(currentPhrase.Cantonese);
 
     incrementStat(STORAGE_KEYS.played);
-    incrementPhraseStat(currentPhrase.id); // <-- Add this line
+    incrementPhraseStat(currentPhrase.id);
 
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');

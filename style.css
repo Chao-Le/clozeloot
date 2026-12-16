@@ -608,3 +608,74 @@ body {
         font-size: 20px;
     }
 }
+/* ===== Extra Compact Mobile Overrides ===== */
+@media (max-width: 480px) {
+    .app-container {
+        padding: 8px;
+    }
+
+    .app-header {
+        padding: 8px 0;
+        margin-bottom: 12px;
+    }
+
+    /* Dashboard compacting */
+    .dashboard-card {
+        padding: 16px 12px;
+    }
+    .dashboard-hero {
+        margin-bottom: 20px;
+    }
+    .stats-grid {
+        margin-bottom: 20px;
+        gap: 8px;
+    }
+    .stat-card {
+        padding: 12px 8px;
+    }
+
+    /* Game view compacting */
+    .game-container {
+        gap: 12px;
+    }
+    .prompt-section {
+        padding: 16px 12px;
+    }
+    .prompt-label {
+        margin-bottom: 4px;
+    }
+    .answer-section {
+        padding: 12px;
+        min-height: 60px;
+    }
+    .answer-label {
+        margin-bottom: 6px;
+    }
+    .answer-area {
+        min-height: 36px;
+    }
+    .jyutping-reveal,
+    .feedback {
+        padding: 10px 12px;
+    }
+    .pool-section {
+        padding: 12px;
+    }
+    .pool-label {
+        margin-bottom: 8px;
+    }
+    .char-pool {
+        min-height: 40px;
+    }
+    
+    /* Button compacting */
+    .action-buttons {
+        gap: 8px;
+    }
+    .giveup-btn,
+    .next-btn,
+    .start-btn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+}

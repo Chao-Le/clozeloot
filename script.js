@@ -195,6 +195,7 @@ function resetGameUI() {
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '<div class="answer-placeholder">Tap characters below to build your answer</div>';
     answerArea.parentElement.classList.remove('correct', 'wrong');
+    document.querySelector('.answer-label').textContent = 'Your Answer:';
 
     document.getElementById('jyutping-reveal').classList.add('hidden');
 
@@ -346,18 +347,39 @@ function giveUp() {
     if (!gameActive) return;
     gameActive = false;
 
+    // 1. Capture the user's input before clearing it
+    const userAnswer = answerChars.map(a => a.char).join('') || '(empty)';
+
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('wrong');
 
-    answerChars = [];
-    showFinalAnswer();
+    // 2. Change the label above the answer area to "Correct Answer:"
+    const answerLabel = document.querySelector('.answer-label');
+    answerLabel.textContent = 'Correct Answer:';
 
-    showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
+    answerChars = [];
+    const correctChars = currentPhrase.Cantonese.split('');
+    const answerArea = document.getElementById('answer-area');
+    answerArea.innerHTML = '';
+
+    correctChars.forEach(char => {
+        const tile = document.createElement('div');
+        tile.className = 'answer-tile';
+        tile.textContent = char;
+        tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
+        tile.style.cursor = 'default';
+        answerArea.appendChild(tile);
+    });
+
+    // 3. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
+    showFeedback(false, `Your answer was: ${userAnswer}`);
+    
     revealJyutping();
+    
+    // 4. TTS still reads the correct answer, as requested
     speakCantonese(currentPhrase.Cantonese);
 
     incrementStat(STORAGE_KEYS.played);
-    incrementPhraseStat(currentPhrase.id);
 
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');

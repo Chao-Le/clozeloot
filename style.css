@@ -340,7 +340,19 @@ body {
     box-shadow: 0 2px 8px var(--accent-glow);
     animation: popIn 0.2s ease;
 }
-
+/* ===== Final Answer Text ===== */
+.final-answer-text {
+    font-size: 24px; /* Matches the visual weight of the 22px tiles */
+    font-weight: 600;
+    text-align: center;
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 8px 0;
+    word-break: keep-all; /* Prevents awkward mid-character line breaks */
+}
 .answer-tile:hover {
     transform: scale(1.08);
     box-shadow: 0 4px 16px var(--accent-glow);

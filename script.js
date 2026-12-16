@@ -299,7 +299,16 @@ function renderAnswer() {
         answerArea.appendChild(tile);
     });
 }
-
+function showFinalAnswer() {
+    const answerArea = document.getElementById('answer-area');
+    answerArea.innerHTML = '';
+    
+    const finalText = document.createElement('div');
+    finalText.className = 'final-answer-text';
+    finalText.textContent = currentPhrase.Cantonese;
+    
+    answerArea.appendChild(finalText);
+}
 function checkAnswer() {
     const userAnswer = answerChars.map(a => a.char).join('');
     const correctAnswer = currentPhrase.Cantonese;

@@ -324,6 +324,9 @@ function handleCorrect() {
 
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('correct');
+    
+    // ---> ADD THIS LINE <---
+    showFinalAnswer();
 
     showFeedback(true, 'Correct! Well done! 🎉');
     revealJyutping();
@@ -346,19 +349,20 @@ function giveUp() {
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('wrong');
 
+    // ---> REPLACE the old tile-generation code with this: <---
     answerChars = [];
-    const correctChars = currentPhrase.Cantonese.split('');
-    const answerArea = document.getElementById('answer-area');
-    answerArea.innerHTML = '';
+    showFinalAnswer();
 
-    correctChars.forEach(char => {
-        const tile = document.createElement('div');
-        tile.className = 'answer-tile';
-        tile.textContent = char;
-        tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
-        tile.style.cursor = 'default';
-        answerArea.appendChild(tile);
-    });
+    showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
+    revealJyutping();
+    speakCantonese(currentPhrase.Cantonese); // TTS remains unchanged
+
+    incrementStat(STORAGE_KEYS.played);
+    incrementPhraseStat(currentPhrase.id); // Your previous addition
+
+    document.getElementById('giveup-btn').classList.add('hidden');
+    document.getElementById('next-btn').classList.remove('hidden');
+});
 
     showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
     revealJyutping();

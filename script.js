@@ -90,7 +90,16 @@ function incrementStat(key) {
     const current = getStat(key);
     localStorage.setItem(key, current + 1);
 }
+function getPhraseStats() {
+    const stats = localStorage.getItem(STORAGE_KEYS.phraseStats);
+    return stats ? JSON.parse(stats) : {};
+}
 
+function incrementPhraseStat(phraseId) {
+    const stats = getPhraseStats();
+    stats[phraseId] = (stats[phraseId] || 0) + 1;
+    localStorage.setItem(STORAGE_KEYS.phraseStats, JSON.stringify(stats));
+}
 // ===== View Management =====
 function showDashboard() {
     document.getElementById('dashboard-view').classList.remove('hidden');
@@ -128,11 +137,27 @@ function startGame() {
         return;
     }
 
-    // Pick 10 random phrases for this session (or all if less than 10)
+    const stats = getPhraseStats();
     const sessionSize = Math.min(10, allPhrases.length);
-    sessionOrder = shuffleArray([...Array(allPhrases.length).keys()]).slice(0, sessionSize);
+
+    // Map each phrase to its play count (defaults to 0 if never played)
+    const phrasesWithCounts = allPhrases.map((phrase, index) => ({
+        index: index,
+        id: phrase.id,
+        plays: stats[phrase.id] || 0
+    }));
+
+    // Sort by play count ascending (least played first)
+    phrasesWithCounts.sort((a, b) => a.plays - b.plays);
+
+    // Take the top 'sessionSize' least played phrases
+    const selectedSubset = phrasesWithCounts.slice(0, sessionSize);
+    
+    // Shuffle this subset so the order within the session isn't always identical
+    sessionOrder = shuffleArray(selectedSubset).map(item => item.index);
+    
     currentPhraseIndex = 0;
-    sessionCorrect = 0; // Reset session correct count
+    sessionCorrect = 0;
     gameActive = true;
 
     showGame();
@@ -297,6 +322,7 @@ function handleCorrect() {
 
     incrementStat(STORAGE_KEYS.played);
     incrementStat(STORAGE_KEYS.correct);
+    incrementPhraseStat(currentPhrase.id); // <-- Add this line
 
     createConfetti();
 
@@ -330,6 +356,7 @@ function giveUp() {
     speakCantonese(currentPhrase.Cantonese);
 
     incrementStat(STORAGE_KEYS.played);
+    incrementPhraseStat(currentPhrase.id); // <-- Add this line
 
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');

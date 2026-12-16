@@ -208,8 +208,8 @@ function resetGameUI() {
 
 function generatePool() {
     const correctChars = currentPhrase.Cantonese.split('');
-    const distractors = generateDistractors(correctChars, 2 + Math.floor(Math.random() * 2));
-
+const distractors = generateDistractors(correctChars, 1 + Math.floor(Math.random() * 4));
+    
     poolChars = shuffleArray([...correctChars, ...distractors]);
     renderPool();
 }

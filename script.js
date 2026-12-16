@@ -6,6 +6,7 @@ let answerChars = [];
 let poolChars = [];
 let gameActive = false;
 let sessionOrder = [];
+let sessionCorrect = 0; // Track correct answers in current session
 
 // ===== LocalStorage Keys =====
 const STORAGE_KEYS = {
@@ -29,7 +30,6 @@ function parseCSV(text) {
         const line = lines[i].trim();
         if (!line) continue;
 
-        // Handle CSV with commas in values (simple parser)
         const values = [];
         let current = '';
         let inQuotes = false;
@@ -94,6 +94,7 @@ function incrementStat(key) {
 function showDashboard() {
     document.getElementById('dashboard-view').classList.remove('hidden');
     document.getElementById('game-view').classList.add('hidden');
+    document.getElementById('results-view').classList.add('hidden');
     document.getElementById('back-btn').classList.add('hidden');
     gameActive = false;
     updateDashboardStats();
@@ -102,7 +103,21 @@ function showDashboard() {
 function showGame() {
     document.getElementById('dashboard-view').classList.add('hidden');
     document.getElementById('game-view').classList.remove('hidden');
+    document.getElementById('results-view').classList.add('hidden');
     document.getElementById('back-btn').classList.remove('hidden');
+}
+
+function showResults() {
+    document.getElementById('dashboard-view').classList.add('hidden');
+    document.getElementById('game-view').classList.add('hidden');
+    document.getElementById('results-view').classList.remove('hidden');
+    document.getElementById('back-btn').classList.add('hidden');
+    gameActive = false;
+
+    const total = sessionOrder.length;
+    document.getElementById('result-correct').textContent = `${sessionCorrect}/${total}`;
+    const percentage = total > 0 ? Math.round((sessionCorrect / total) * 100) : 0;
+    document.getElementById('result-percentage').textContent = `${percentage}%`;
 }
 
 // ===== Game Logic =====
@@ -112,9 +127,11 @@ function startGame() {
         return;
     }
 
-    // Shuffle phrases for this session
-    sessionOrder = shuffleArray([...Array(allPhrases.length).keys()]);
+    // Pick 10 random phrases for this session (or all if less than 10)
+    const sessionSize = Math.min(10, allPhrases.length);
+    sessionOrder = shuffleArray([...Array(allPhrases.length).keys()]).slice(0, sessionSize);
     currentPhraseIndex = 0;
+    sessionCorrect = 0; // Reset session correct count
     gameActive = true;
 
     showGame();
@@ -123,9 +140,9 @@ function startGame() {
 
 function loadPhrase() {
     if (currentPhraseIndex >= sessionOrder.length) {
-        // All phrases done, reshuffle
-        sessionOrder = shuffleArray([...Array(allPhrases.length).keys()]);
-        currentPhraseIndex = 0;
+        // Session complete, show results
+        showResults();
+        return;
     }
 
     currentPhrase = allPhrases[sessionOrder[currentPhraseIndex]];
@@ -149,20 +166,16 @@ function loadPhrase() {
 }
 
 function resetGameUI() {
-    // Clear answer area
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '<div class="answer-placeholder">Tap characters below to build your answer</div>';
     answerArea.parentElement.classList.remove('correct', 'wrong');
 
-    // Hide jyutping
     document.getElementById('jyutping-reveal').classList.add('hidden');
 
-    // Hide feedback
     const feedback = document.getElementById('feedback');
     feedback.classList.add('hidden');
     feedback.classList.remove('success', 'failure');
 
-    // Show give up, hide next
     document.getElementById('giveup-btn').classList.remove('hidden');
     document.getElementById('next-btn').classList.add('hidden');
 }
@@ -171,14 +184,11 @@ function generatePool() {
     const correctChars = currentPhrase.Cantonese.split('');
     const distractors = generateDistractors(correctChars, 2 + Math.floor(Math.random() * 2));
 
-    // Combine and shuffle
     poolChars = shuffleArray([...correctChars, ...distractors]);
-
     renderPool();
 }
 
 function generateDistractors(correctChars, count) {
-    // Collect all individual characters from other phrases
     const allChars = new Set();
     const correctSet = new Set(correctChars);
 
@@ -193,9 +203,7 @@ function generateDistractors(correctChars, count) {
 
     const charArray = Array.from(allChars);
 
-    // If not enough distractors from other phrases, use random ones
     if (charArray.length === 0) {
-        // Fallback: use common Chinese characters not in the answer
         const fallbackChars = '的是一不了在有人這中大來上國個到說們為子和你地出会也時要就那得可年還發對能好都自看家過學將以什公後動中方點前所生本當無但從想實天小已今開外太如面而部因最長進此通理';
         const fallbackArray = fallbackChars.split('').filter(c => !correctSet.has(c));
         return shuffleArray(fallbackArray).slice(0, count);
@@ -215,7 +223,6 @@ function renderPool() {
         tile.dataset.index = index;
         tile.dataset.char = char;
 
-        // Check if this tile has been used (moved to answer area)
         if (tile.dataset.used === 'true') {
             tile.classList.add('used');
         }
@@ -231,14 +238,10 @@ function moveToAnswer(poolIndex) {
     const char = poolChars[poolIndex];
     answerChars.push({ char, poolIndex });
 
-    // Mark pool tile as used
     const poolTiles = document.querySelectorAll('.pool-tile');
     poolTiles[poolIndex].classList.add('used');
 
-    // Update answer area
     renderAnswer();
-
-    // Check if answer is correct
     checkAnswer();
 }
 
@@ -247,11 +250,9 @@ function removeFromAnswer(answerIndex) {
 
     const removed = answerChars.splice(answerIndex, 1)[0];
 
-    // Unmark pool tile
     const poolTiles = document.querySelectorAll('.pool-tile');
     poolTiles[removed.poolIndex].classList.remove('used');
 
-    // Update answer area
     renderAnswer();
 }
 
@@ -284,28 +285,20 @@ function checkAnswer() {
 
 function handleCorrect() {
     gameActive = false;
+    sessionCorrect++; // Increment session correct count
 
-    // Visual feedback
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('correct');
 
-    // Show success feedback
     showFeedback(true, 'Correct! Well done! 🎉');
-
-    // Reveal jyutping
     revealJyutping();
-
-    // Play TTS
     speakCantonese(currentPhrase.Cantonese);
 
-    // Update stats
     incrementStat(STORAGE_KEYS.played);
     incrementStat(STORAGE_KEYS.correct);
 
-    // Show confetti
     createConfetti();
 
-    // Show next button, hide give up
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');
 }
@@ -314,11 +307,9 @@ function giveUp() {
     if (!gameActive) return;
     gameActive = false;
 
-    // Visual feedback
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('wrong');
 
-    // Show the correct answer in the answer area
     answerChars = [];
     const correctChars = currentPhrase.Cantonese.split('');
     const answerArea = document.getElementById('answer-area');
@@ -333,19 +324,12 @@ function giveUp() {
         answerArea.appendChild(tile);
     });
 
-    // Show failure feedback
     showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
-
-    // Reveal jyutping
     revealJyutping();
-
-    // Play TTS
     speakCantonese(currentPhrase.Cantonese);
 
-    // Update stats
     incrementStat(STORAGE_KEYS.played);
 
-    // Show next button, hide give up
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');
 }
@@ -376,15 +360,13 @@ function nextPhrase() {
 // ===== Text-to-Speech =====
 function speakCantonese(text) {
     if ('speechSynthesis' in window) {
-        // Cancel any ongoing speech
         window.speechSynthesis.cancel();
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'zh-HK'; // Cantonese (Hong Kong)
+        utterance.lang = 'zh-HK';
         utterance.rate = 0.8;
         utterance.pitch = 1;
 
-        // Try to find a Cantonese/Chinese voice
         const voices = window.speechSynthesis.getVoices();
         const cantoneseVoice = voices.find(v =>
             v.lang === 'zh-HK' ||
@@ -397,7 +379,6 @@ function speakCantonese(text) {
         if (cantoneseVoice) {
             utterance.voice = cantoneseVoice;
         } else {
-            // Fallback to any Chinese voice
             const chineseVoice = voices.find(v => v.lang.startsWith('zh'));
             if (chineseVoice) {
                 utterance.voice = chineseVoice;
@@ -408,7 +389,6 @@ function speakCantonese(text) {
     }
 }
 
-// Preload voices
 if ('speechSynthesis' in window) {
     window.speechSynthesis.getVoices();
     window.speechSynthesis.onvoiceschanged = () => {
@@ -433,8 +413,6 @@ function createConfetti() {
         piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
 
         document.body.appendChild(piece);
-
-        // Remove after animation
         setTimeout(() => piece.remove(), 3500);
     }
 }

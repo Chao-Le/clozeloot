@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cantonese Character Builder</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#6c63ff">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -100,6 +98,31 @@
                         Next Phrase →
                     </button>
                 </div>
+            </div>
+        </main>
+
+        <!-- Results View -->
+        <main id="results-view" class="view hidden">
+            <div class="dashboard-card">
+                <div class="dashboard-hero">
+                    <h2>Session Complete! 🎉</h2>
+                    <p>Here is how you did:</p>
+                </div>
+
+                <div class="stats-grid" style="justify-content: center;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="result-correct">0/10</div>
+                        <div class="stat-label">Correct</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="result-percentage">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="showDashboard()">
+                    Return to Dashboard
+                </button>
             </div>
         </main>
     </div>

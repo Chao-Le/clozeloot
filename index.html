@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantonese Character Builder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">粵</span>
+                <h1>Cantonese Builder</h1>
+            </div>
+            <button id="back-btn" class="back-btn hidden" onclick="showDashboard()">
+                ← Dashboard
+            </button>
+        </header>
+
+        <!-- Dashboard View -->
+        <main id="dashboard-view" class="view">
+            <div class="dashboard-card">
+                <div class="dashboard-hero">
+                    <h2>Learn Cantonese</h2>
+                    <p>Assemble characters to match the English translation</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Phrases Available</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-played">0</div>
+                        <div class="stat-label">Phrases Played</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-accuracy">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="start-btn" onclick="startGame()">
+                    Start Lesson →
+                </button>
+            </div>
+        </main>
+
+        <!-- Game View -->
+        <main id="game-view" class="view hidden">
+            <div class="game-container">
+                <!-- Progress -->
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                    <span class="progress-text" id="progress-text">1 / 10</span>
+                </div>
+
+                <!-- English prompt -->
+                <div class="prompt-section">
+                    <div class="prompt-label">Translate to Cantonese:</div>
+                    <div class="prompt-english" id="prompt-english">Hello</div>
+                </div>
+
+                <!-- Answer Area -->
+                <div class="answer-section">
+                    <div class="answer-label">Your Answer:</div>
+                    <div class="answer-area" id="answer-area">
+                        <div class="answer-placeholder">Tap characters below to build your answer</div>
+                    </div>
+                </div>
+
+                <!-- Jyutping reveal -->
+                <div class="jyutping-reveal hidden" id="jyutping-reveal">
+                    <span class="jyutping-label">Pronunciation:</span>
+                    <span class="jyutping-text" id="jyutping-text"></span>
+                </div>
+
+                <!-- Feedback -->
+                <div class="feedback hidden" id="feedback">
+                    <span class="feedback-icon" id="feedback-icon"></span>
+                    <span class="feedback-text" id="feedback-text"></span>
+                </div>
+
+                <!-- Character Pool -->
+                <div class="pool-section">
+                    <div class="pool-label">Available Characters:</div>
+                    <div class="char-pool" id="char-pool"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="giveup-btn" class="giveup-btn" onclick="giveUp()">
+                        Give Up
+                    </button>
+                    <button id="next-btn" class="next-btn hidden" onclick="nextPhrase()">
+                        Next Phrase →
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

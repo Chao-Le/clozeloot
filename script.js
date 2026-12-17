@@ -195,8 +195,6 @@ function resetGameUI() {
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '<div class="answer-placeholder">Tap characters below to build your answer</div>';
     answerArea.parentElement.classList.remove('correct', 'wrong');
-
-    // ADD THIS LINE: Reset the answer label back to default for the next phrase
     document.querySelector('.answer-label').textContent = 'Your Answer:';
 
     document.getElementById('jyutping-reveal').classList.add('hidden');
@@ -360,27 +358,25 @@ function giveUp() {
     answerLabel.textContent = 'Correct Answer:';
 
     answerChars = [];
+    const correctChars = currentPhrase.Cantonese.split('');
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '';
 
-    // 3. Render the correct answer EXACTLY like the user's correct answer:
-    // Individual .answer-tile elements with the DEFAULT styling (purple/blue gradient).
-    // This ensures it looks "the SAME" as when the user answers correctly.
-    const correctChars = currentPhrase.Cantonese.split('');
     correctChars.forEach(char => {
         const tile = document.createElement('div');
         tile.className = 'answer-tile';
         tile.textContent = char;
-        tile.style.cursor = 'default'; // Make it non-clickable
+        tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
+        tile.style.cursor = 'default';
         answerArea.appendChild(tile);
     });
 
-    // 4. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
+    // 3. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
     showFeedback(false, `Your answer was: ${userAnswer}`);
     
     revealJyutping();
     
-    // 5. TTS still reads the correct answer, as requested
+    // 4. TTS still reads the correct answer, as requested
     speakCantonese(currentPhrase.Cantonese);
 
     incrementStat(STORAGE_KEYS.played);

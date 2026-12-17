@@ -358,18 +358,9 @@ function giveUp() {
     answerLabel.textContent = 'Correct Answer:';
 
     answerChars = [];
-    const correctChars = currentPhrase.Cantonese.split('');
-    const answerArea = document.getElementById('answer-area');
-    answerArea.innerHTML = '';
-
-    correctChars.forEach(char => {
-        const tile = document.createElement('div');
-        tile.className = 'answer-tile';
-        tile.textContent = char;
-        tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
-        tile.style.cursor = 'default';
-        answerArea.appendChild(tile);
-    });
+    
+    // Render as a continuous line of text (matching handleCorrect)
+    showFinalAnswer();
 
     // 3. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
     showFeedback(false, `Your answer was: ${userAnswer}`);
@@ -384,6 +375,7 @@ function giveUp() {
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');
 }
+
 
 function revealJyutping() {
     const jyutpingReveal = document.getElementById('jyutping-reveal');

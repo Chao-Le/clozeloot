@@ -347,34 +347,40 @@ function giveUp() {
     if (!gameActive) return;
     gameActive = false;
 
-    // Visual feedback
+    // 1. Capture the user's input before clearing it
+    const userAnswer = answerChars.map(a => a.char).join('') || '(empty)';
+
     const answerSection = document.querySelector('.answer-section');
     answerSection.classList.add('wrong');
 
-    // Show the correct answer in the answer area as continuous text
+    // 2. Change the label above the answer area to "Correct Answer:"
+    const answerLabel = document.querySelector('.answer-label');
+    answerLabel.textContent = 'Correct Answer:';
+
     answerChars = [];
+    const correctChars = currentPhrase.Cantonese.split('');
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '';
 
-    // Create a single text element instead of individual tiles
-    const finalAnswer = document.createElement('div');
-    finalAnswer.className = 'final-answer-text';
-    finalAnswer.textContent = currentPhrase.Cantonese;
-    answerArea.appendChild(finalAnswer);
+    correctChars.forEach(char => {
+        const tile = document.createElement('div');
+        tile.className = 'answer-tile';
+        tile.textContent = char;
+        tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
+        tile.style.cursor = 'default';
+        answerArea.appendChild(tile);
+    });
 
-    // Show failure feedback
-    showFeedback(false, `The answer was: ${currentPhrase.Cantonese}`);
-
-    // Reveal jyutping
+    // 3. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
+    showFeedback(false, `Your answer was: ${userAnswer}`);
+    
     revealJyutping();
-
-    // Play TTS
+    
+    // 4. TTS still reads the correct answer, as requested
     speakCantonese(currentPhrase.Cantonese);
 
-    // Update stats
     incrementStat(STORAGE_KEYS.played);
 
-    // Show next button, hide give up
     document.getElementById('giveup-btn').classList.add('hidden');
     document.getElementById('next-btn').classList.remove('hidden');
 }

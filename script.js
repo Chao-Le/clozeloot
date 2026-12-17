@@ -140,20 +140,23 @@ function startGame() {
     const stats = getPhraseStats();
     const sessionSize = Math.min(10, allPhrases.length);
 
-    // Map each phrase to its play count (defaults to 0 if never played)
+    // 1. Map each phrase with its original index and play count
     const phrasesWithCounts = allPhrases.map((phrase, index) => ({
         index: index,
         id: phrase.id,
         plays: stats[phrase.id] || 0
     }));
 
-    // Sort by play count ascending (least played first)
-    phrasesWithCounts.sort((a, b) => a.plays - b.plays);
+    // 2. Shuffle the entire list FIRST so ties (e.g., all 0-play phrases) are randomized
+    const shuffledPhrases = shuffleArray(phrasesWithCounts);
 
-    // Take the top 'sessionSize' least played phrases
-    const selectedSubset = phrasesWithCounts.slice(0, sessionSize);
+    // 3. Sort by play count ascending (keeps tied play counts in their shuffled order)
+    shuffledPhrases.sort((a, b) => a.plays - b.plays);
+
+    // 4. Take the top 'sessionSize' phrases
+    const selectedSubset = shuffledPhrases.slice(0, sessionSize);
     
-    // Shuffle this subset so the order within the session isn't always identical
+    // 5. Shuffle the final 10 so higher-play fill-ins mix with lower-play phrases
     sessionOrder = shuffleArray(selectedSubset).map(item => item.index);
     
     currentPhraseIndex = 0;

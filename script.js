@@ -363,20 +363,17 @@ function giveUp() {
     const answerArea = document.getElementById('answer-area');
     answerArea.innerHTML = '';
 
-    // 3. Show the correct answer as a SINGLE tile containing the full text.
-    // This keeps the visual style identical to the user's answer tiles, 
-    // but presents it as one unified line instead of separate characters.
-    const tile = document.createElement('div');
-    tile.className = 'answer-tile';
-    tile.textContent = currentPhrase.Cantonese;
-    tile.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a24)';
-    tile.style.cursor = 'default';
-    tile.style.width = 'auto';       // Allows the tile to expand to fit the full text
-    tile.style.padding = '0 20px';   // Adds horizontal spacing so it looks proportional
-    tile.style.height = '52px';      // Matches the height of standard answer tiles
-    tile.style.fontSize = '22px';    // Matches the font size of standard answer tiles
-    
-    answerArea.appendChild(tile);
+    // 3. Render the correct answer EXACTLY like the user's correct answer:
+    // Individual .answer-tile elements with the DEFAULT styling (purple/blue gradient).
+    // This ensures it looks "the SAME" as when the user answers correctly.
+    const correctChars = currentPhrase.Cantonese.split('');
+    correctChars.forEach(char => {
+        const tile = document.createElement('div');
+        tile.className = 'answer-tile';
+        tile.textContent = char;
+        tile.style.cursor = 'default'; // Make it non-clickable
+        answerArea.appendChild(tile);
+    });
 
     // 4. Update feedback to show the user's input (the 'failure' class ensures it stays in red font)
     showFeedback(false, `Your answer was: ${userAnswer}`);
